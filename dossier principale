@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LA CAGE — Carnet du gardien</title>
+<meta name="theme-color" content="#0E1A14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="La Cage">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Roboto+Mono:wght@500;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep:#0E1A14;
+    --panel:#162A20;
+    --panel-2:#1D3628;
+    --grass:#2F6B3F;
+    --grass-light:#4C9A5F;
+    --chalk:#F5F3EA;
+    --chalk-dim:#AEBBB0;
+    --gold:#E9C46A;
+    --coral:#FF5A45;
+    --sky:#3EC6E0;
+    --line:rgba(245,243,234,0.12);
+    --net: repeating-linear-gradient(45deg, rgba(245,243,234,0.035) 0 1px, transparent 1px 14px),
+            repeating-linear-gradient(-45deg, rgba(245,243,234,0.035) 0 1px, transparent 1px 14px);
+  }
+  *{box-sizing:border-box;}
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}
+  }
+  body{
+    margin:0;
+    background: var(--net), radial-gradient(circle at 20% -10%, rgba(76,154,95,0.25), transparent 45%), var(--bg-deep);
+    color:var(--chalk);
+    font-family:'Work Sans', sans-serif;
+    min-height:100vh;
+  }
+  .display{font-family:'Anton', sans-serif; letter-spacing:0.02em; text-transform:uppercase;}
+  .mono{font-family:'Roboto Mono', monospace;}
+  .wrap{max-width:520px; margin:0 auto; padding:20px 18px 60px;}
+
+  .topbar{display:flex; align-items:center; justify-content:space-between; margin-bottom:22px;}
+  .brand{font-size:24px; line-height:1;}
+  .brand span{color:var(--gold);}
+  .streak{
+    background:var(--panel); border:1px solid var(--line); border-radius:10px;
+    padding:8px 14px; text-align:center; min-width:70px;
+  }
+  .streak .num{font-family:'Roboto Mono',monospace; font-size:22px; font-weight:700; color:var(--gold); line-height:1;}
+  .streak .lbl{font-size:9px; letter-spacing:0.12em; color:var(--chalk-dim); text-transform:uppercase; margin-top:2px;}
+
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:20px; margin-bottom:16px;}
+  h1.display{font-size:32px; margin:6px 0 6px;}
+  h2.display{font-size:20px; margin:0 0 14px;}
+  p.sub{color:var(--chalk-dim); font-size:14px; margin:0 0 20px; line-height:1.5;}
+
+  label{display:block; font-size:12px; letter-spacing:0.08em; text-transform:uppercase; color:var(--chalk-dim); margin:16px 0 8px;}
+  label:first-of-type{margin-top:0;}
+  input[type=text], input[type=number], textarea, select{
+    width:100%; background:var(--panel-2); border:1px solid var(--line); color:var(--chalk);
+    border-radius:8px; padding:12px 14px; font-family:'Work Sans',sans-serif; font-size:15px; resize:vertical;
+  }
+  input:focus, textarea:focus, select:focus, button:focus-visible, .choice:focus-visible{outline:2px solid var(--gold); outline-offset:2px;}
+
+  .choices{display:flex; gap:8px; flex-wrap:wrap;}
+  .choice{
+    flex:1; min-width:90px; text-align:center; padding:10px 8px; border-radius:8px;
+    border:1px solid var(--line); background:var(--panel-2); cursor:pointer; font-size:13px; color:var(--chalk-dim);
+  }
+  .choice.active{border-color:var(--gold); color:var(--bg-deep); background:var(--gold); font-weight:600;}
+
+  button.primary{
+    width:100%; margin-top:24px; background:var(--coral); color:var(--chalk); border:none;
+    border-radius:10px; padding:15px; font-family:'Anton',sans-serif; font-size:16px; letter-spacing:0.04em;
+    cursor:pointer; text-transform:uppercase;
+  }
+  button.primary:active{transform:scale(0.98);}
+  button.ghost{
+    width:100%; margin-top:10px; background:transparent; color:var(--chalk-dim); border:1px solid var(--line);
+    border-radius:10px; padding:12px; font-family:'Work Sans',sans-serif; font-size:13px; cursor:pointer;
+  }
+
+  .cat-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:4px;}
+  .cat{border-radius:12px; padding:16px 14px; cursor:pointer; border:1px solid var(--line); background:var(--panel-2);}
+  .cat .tag{font-family:'Roboto Mono',monospace; font-size:10px; color:var(--chalk-dim); letter-spacing:0.08em;}
+  .cat .name{font-family:'Anton',sans-serif; font-size:17px; margin-top:6px; text-transform:uppercase;}
+  .cat.reflexes{border-left:4px solid var(--sky);}
+  .cat.plongeon{border-left:4px solid var(--coral);}
+  .cat.pied{border-left:4px solid var(--grass-light);}
+  .cat.sorties{border-left:4px solid var(--gold);}
+  .cat.mental{border-left:4px solid #C08CE0;}
+  .cat.mix{border-left:4px solid var(--gold); grid-column:1/3;}
+  .cat.journal{border-left:4px solid var(--chalk-dim); grid-column:1/3;}
+
+  .mode-pill{display:inline-block; background:var(--panel-2); border:1px solid var(--line); border-radius:20px; padding:5px 12px; font-size:11px; color:var(--gold); margin-bottom:14px;}
+
+  .badge-row{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;}
+  .badge{background:var(--panel-2); border:1px solid var(--line); border-radius:20px; padding:6px 12px; font-size:12px; color:var(--chalk-dim);}
+  .badge.unlocked{color:var(--bg-deep); background:var(--gold); border-color:var(--gold); font-weight:600;}
+
+  .ex-item{padding:14px; border-radius:10px; background:var(--panel-2); border:1px solid var(--line); margin-bottom:10px;}
+  .ex-item.done{opacity:0.45;}
+  .ex-row{display:flex; align-items:center; justify-content:space-between; gap:12px;}
+  .ex-name{font-weight:600; font-size:15px;}
+  .ex-meta{font-size:12px; color:var(--chalk-dim); margin-top:2px;}
+  .ex-duo-tag{display:inline-block; font-size:10px; color:var(--sky); border:1px solid var(--sky); border-radius:10px; padding:1px 8px; margin-top:6px;}
+  .ex-check{
+    width:32px; height:32px; border-radius:50%; border:2px solid var(--grass-light); flex-shrink:0;
+    display:flex; align-items:center; justify-content:center; cursor:pointer; background:transparent; color:transparent;
+  }
+  .ex-item.done .ex-check{background:var(--grass-light); color:var(--bg-deep); font-weight:700;}
+  .ex-info-btn{
+    margin-top:10px; background:transparent; border:1px dashed var(--line); color:var(--chalk-dim);
+    border-radius:8px; padding:8px 10px; font-size:12px; cursor:pointer; width:100%; text-align:left;
+  }
+  .ex-info-btn span{color:var(--gold); font-weight:700; margin-right:6px;}
+  .ex-steps{margin-top:10px; padding-top:10px; border-top:1px solid var(--line); display:none;}
+  .ex-steps.open{display:block;}
+  .ex-steps ol{margin:0; padding-left:18px; font-size:13px; color:var(--chalk-dim); line-height:1.6;}
+  .ex-steps li{margin-bottom:4px;}
+
+  .scoreboard{background:var(--bg-deep); border:1px solid var(--line); border-radius:12px; padding:24px; text-align:center; margin:8px 0 20px;}
+  .scoreboard .digits{font-family:'Roboto Mono',monospace; font-size:52px; font-weight:700; color:var(--gold); letter-spacing:0.05em;}
+  .scoreboard .of{font-size:11px; color:var(--chalk-dim); letter-spacing:0.1em; text-transform:uppercase; margin-top:6px;}
+
+  .progress-bar{height:6px; background:var(--panel-2); border-radius:4px; overflow:hidden; margin-bottom:20px;}
+  .progress-bar .fill{height:100%; background:var(--grass-light); transition:width 0.3s;}
+
+  .center{text-align:center;}
+  .big-emoji{font-size:44px; margin-bottom:8px;}
+  .hidden{display:none;}
+  .top-link{background:none; border:none; color:var(--chalk-dim); font-size:13px; cursor:pointer; padding:0;}
+
+  .journal-entry{background:var(--panel-2); border:1px solid var(--line); border-radius:10px; padding:14px; margin-bottom:10px;}
+  .journal-entry .je-date{font-family:'Roboto Mono',monospace; font-size:12px; color:var(--gold);}
+  .journal-entry .je-mode{display:inline-block; font-size:10px; color:var(--sky); border:1px solid var(--sky); border-radius:10px; padding:1px 8px; margin-left:8px;}
+  .journal-entry .je-list{font-size:12px; color:var(--chalk-dim); margin-top:6px;}
+  .journal-entry .je-note{font-size:13px; margin-top:8px; font-style:italic; color:var(--chalk);}
+  .journal-empty{color:var(--chalk-dim); font-size:13px; text-align:center; padding:20px 0;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+const CATS = {
+  reflexes: {
+    label:'Réflexes', tag:'N°01 · RÉFLEXES', cls:'reflexes',
+    pool:[
+      {name:'Rebonds contre un mur', type:'reps', base:15, mode:'solo', desc:'Lance et rattrape à deux mains', steps:['Place-toi à environ 2 mètres d\'un mur.','Lance le ballon contre le mur et rattrape-le à deux mains dès qu\'il revient.','Augmente la vitesse des lancers au fil des répétitions.']},
+      {name:'Dribble au sol rapide', type:'time', base:30, mode:'solo', desc:'Fait rebondir le ballon vite', steps:['Tiens le ballon à hauteur de hanches.','Fais-le rebondir au sol le plus vite possible avec les deux mains en alternance.','Garde les yeux sur un point fixe devant toi, pas sur le ballon.']},
+      {name:'Réaction miroir', type:'reps', base:10, mode:'duo', desc:'Ton partenaire lance sans prévenir', steps:['Place-toi face à ton partenaire, mains prêtes.','Il lance le ballon dans une direction surprise, sans compter.','Réagis le plus vite possible pour le rattraper avant qu\'il touche le sol.']},
+      {name:'Jongle et rattrape', type:'reps', base:12, mode:'solo', desc:'Lance, tape des mains, rattrape', steps:['Lance le ballon légèrement au-dessus de la tête.','Tape rapidement une fois dans tes mains.','Rattrape le ballon avant qu\'il touche le sol.']},
+      {name:'Fixe et rattrape', type:'time', base:25, mode:'solo', desc:'Lancers bas contre un muret', steps:['Fixe un point précis droit devant toi sans bouger la tête.','Lance le ballon bas contre un mur sans quitter le point des yeux.','Rattrape le ballon uniquement avec la vision périphérique.']},
+    ]
+  },
+  plongeon: {
+    label:'Plongeon', tag:'N°02 · PLONGEON', cls:'plongeon',
+    pool:[
+      {name:'Plongeon latéral genoux', type:'reps', base:8, mode:'solo', desc:'Sur herbe ou tapis souple', steps:['Position accroupie, genoux fléchis, mains devant toi.','Bascule sur le côté et pose la main comme pour capter un ballon imaginaire.','Reviens en position de départ et fais-le de l\'autre côté.']},
+      {name:'Roulade de réception', type:'reps', base:6, mode:'solo', desc:'Amortis la chute en roulant', steps:['Pars d\'une position basse, genoux fléchis.','Laisse-toi tomber sur le côté en arrondissant le dos pour rouler.','Termine la roulade prêt à te relever rapidement.']},
+      {name:'Va-et-vient position basse', type:'time', base:30, mode:'solo', desc:'Bascule latérale, dos droit', steps:['Position de gardien : jambes fléchies, poids sur l\'avant des pieds.','Bascule ton poids d\'un côté puis de l\'autre sans te redresser.','Garde le dos droit et les mains prêtes devant toi.']},
+      {name:'Plongeon sur ballon roulé', type:'reps', base:8, mode:'duo', desc:'Ton partenaire roule le ballon', steps:['Place-toi en position de gardien, ton partenaire à quelques mètres.','Il roule le ballon sur le côté, plus ou moins loin à chaque fois.','Plonge pour bloquer le ballon avec les deux mains.']},
+      {name:'Gainage position gardien', type:'time', base:30, mode:'solo', desc:'Jambes fléchies, dos droit', steps:['Reste en position basse de gardien, jambes fléchies.','Garde le dos droit et le regard levé, comme prêt à réagir.','Tiens la position sans te redresser jusqu\'à la fin du chrono.']},
+    ]
+  },
+  pied: {
+    label:'Jeu au pied', tag:'N°03 · JEU AU PIED', cls:'pied',
+    pool:[
+      {name:'Passes contre un mur', type:'reps', base:15, mode:'solo', desc:'Frappe précise des deux pieds', steps:['Place-toi à quelques mètres d\'un mur.','Fais une passe du pied contre le mur.','Contrôle le retour et recommence, en alternant les pieds.']},
+      {name:'Contrôle orienté', type:'reps', base:12, mode:'solo', desc:'Oriente le ballon en un contrôle', steps:['Lance ou fais rouler le ballon vers toi.','Contrôle-le en l\'orientant directement vers l\'avant ou le côté.','Enchaîne aussitôt avec une passe ou une frappe.']},
+      {name:'Dégagement longue distance', type:'reps', base:8, mode:'solo', desc:'Frappe puissante et précise', steps:['Pose le ballon devant toi, recule de quelques pas.','Prends une petite course d\'élan.','Frappe fort et essaie de viser une zone précise au loin.']},
+      {name:'Passes précises en duo', type:'reps', base:12, mode:'duo', desc:'Échange de passes avec ton partenaire', steps:['Place-toi à bonne distance de ton partenaire.','Échangez des passes précises du pied, au sol.','Essayez d\'enchaîner sans faire d\'erreur de contrôle.']},
+      {name:'Jonglage au pied', type:'reps', base:10, mode:'solo', desc:'Garde le ballon en l\'air', steps:['Tiens le ballon dans les mains, laisse-le tomber devant toi.','Touche-le du pied pour le renvoyer en l\'air.','Essaie d\'enchaîner plusieurs touches sans laisser tomber le ballon.']},
+    ]
+  },
+  sorties: {
+    label:'Sorties', tag:'N°04 · SORTIES', cls:'sorties',
+    pool:[
+      {name:'Sprint + plongeon', type:'reps', base:6, mode:'solo', desc:'Sors vite puis bloque', steps:['Pars de ta ligne de but en sprint court vers l\'avant.','Termine ta course par un plongeon ou une position basse.','Reviens à ta place et recommence.']},
+      {name:'Sortie aérienne', type:'reps', base:8, mode:'solo', desc:'Saut, ballon au-dessus de la tête', steps:['Prends un petit élan de quelques pas.','Saute le plus haut possible, un genou levé pour te protéger.','Mime la captation d\'un ballon au point le plus haut de ton saut.']},
+      {name:'Repositionnement latéral', type:'time', base:30, mode:'solo', desc:'Déplacements rapides pas chassés', steps:['Position de gardien, jambes fléchies.','Déplace-toi rapidement d\'un côté du but à l\'autre en pas chassés.','Ne croise jamais les pieds, garde le dos face au jeu.']},
+      {name:'Sortie sur centre', type:'reps', base:6, mode:'duo', desc:'Ton partenaire envoie un ballon haut', steps:['Place-toi dans ton but, ton partenaire un peu plus loin.','Il envoie un ballon haut vers toi, à la main ou au pied.','Sors et capte le ballon au point le plus haut possible.']},
+      {name:'Cage à cage', type:'time', base:25, mode:'solo', desc:'Sprint aller-retour dans les buts', steps:['Place-toi sur un poteau de ton but (ou un repère au sol).','Sprinte jusqu\'à l\'autre poteau puis reviens.','Enchaîne les allers-retours pendant tout le chrono.']},
+    ]
+  },
+  mental: {
+    label:'Mental', tag:'N°05 · MENTAL', cls:'mental',
+    pool:[
+      {name:'Respiration avant séance', type:'time', base:60, mode:'solo', desc:'Calme et concentration', steps:['Assieds-toi confortablement, ferme les yeux.','Inspire profondément pendant 4 secondes.','Expire lentement pendant 4 secondes, et recommence.']},
+      {name:'Visualisation d\'un arrêt', type:'time', base:45, mode:'solo', desc:'Imagine un bel arrêt réussi', steps:['Ferme les yeux, imagine-toi dans ton but.','Visualise un ballon qui arrive, et toi qui fais un arrêt parfait.','Ressens la réussite comme si c\'était réel.']},
+      {name:'Routine anti-erreur', type:'reps', base:5, mode:'solo', desc:'Se relever vite après une erreur', steps:['Mime le fait d\'encaisser un but : baisse la tête un instant.','Relève-toi, tape dans tes mains une fois.','Reprends aussitôt ta position de gardien, prêt pour la suite.']},
+      {name:'Communication', type:'time', base:30, mode:'solo', desc:'Parle fort comme en match', steps:['Imagine tes défenseurs devant toi.','Donne des consignes à voix haute : "devant", "marque", "ligne".','Garde une voix claire et posée, pas paniquée.']},
+      {name:'Focus objet', type:'time', base:40, mode:'solo', desc:'Fixe un point sans bouger les yeux', steps:['Choisis un point précis à quelques mètres devant toi.','Fixe-le sans bouger les yeux ni la tête.','Reste concentré même si des bruits ou mouvements autour te distraient.']},
+    ]
+  }
+};
+const BADGES = [
+  {id:'first', label:'1ère séance', need:s=>s.totalSessions>=1},
+  {id:'streak3', label:'3 jours de suite', need:s=>s.streak>=3},
+  {id:'streak7', label:'1 semaine', need:s=>s.streak>=7},
+  {id:'ten', label:'10 séances', need:s=>s.totalSessions>=10},
+];
+
+let profile=null, stats=null, currentSession=null, currentCatLabel='', timerHandle=null;
+
+const hasClaudeStorage = typeof window.storage !== 'undefined';
+async function storageGet(key){
+  if(hasClaudeStorage){
+    try{ const r = await window.storage.get(key, false); return r ? r.value : null; }catch(e){ return null; }
+  }
+  return localStorage.getItem(key);
+}
+async function storageSet(key, value){
+  if(hasClaudeStorage){
+    try{ await window.storage.set(key, value, false); }catch(e){}
+  } else {
+    try{ localStorage.setItem(key, value); }catch(e){}
+  }
+}
+
+async function loadState(){
+  try{ const p = await storageGet('gk_profile'); profile = p ? JSON.parse(p) : null; }
+  catch(e){ profile = null; }
+  try{ const s = await storageGet('gk_stats'); stats = s ? JSON.parse(s) : null; }
+  catch(e){ stats = null; }
+  if(!stats) stats = {streak:0, lastDate:null, totalSessions:0, badges:[], history:[]};
+  if(!stats.history) stats.history = [];
+}
+async function saveProfile(){ await storageSet('gk_profile', JSON.stringify(profile)); }
+async function saveStats(){ await storageSet('gk_stats', JSON.stringify(stats)); }
+
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function el(html){ const d=document.createElement('div'); d.innerHTML=html.trim(); return d.firstElementChild; }
+function render(node){ const app=document.getElementById('app'); app.innerHTML=''; app.appendChild(node); }
+
+function levelMult(niveau){ return niveau==='debutant'?0.7:niveau==='avance'?1.3:1; }
+function exCount(temps){ return temps==='15'?4:temps==='45'?8:6; }
+
+let audioCtx=null;
+function playChime(big){
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state==='suspended') audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const notes = big ? [523.25, 659.25, 783.99, 1046.5] : [659.25, 880];
+    notes.forEach((freq, i)=>{
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      const t0 = now + i*0.16;
+      gain.gain.setValueAtTime(0, t0);
+      gain.gain.linearRampToValueAtTime(0.35, t0+0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, t0+0.3);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(t0);
+      osc.stop(t0+0.32);
+    });
+  }catch(e){}
+  if(navigator.vibrate){ try{ navigator.vibrate(big?[120,60,120,60,160]:[80]); }catch(e){} }
+}
+
+function buildSession(objectif){
+  const mult = levelMult(profile.niveau);
+  const n = exCount(profile.temps);
+  let pools=[];
+  if(objectif==='mix') pools=[CATS.reflexes.pool, CATS.plongeon.pool, CATS.pied.pool, CATS.sorties.pool, CATS.mental.pool];
+  else pools=[CATS[objectif].pool];
+
+  let all=[];
+  pools.forEach(p=>all=all.concat(p));
+  all = all.filter(e => e.mode==='solo' || e.mode===profile.gkMode || profile.gkMode==='duo');
+  for(let i=all.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [all[i],all[j]]=[all[j],all[i]]; }
+  const picked = all.slice(0, Math.min(n, all.length)).map(e=>{
+    const val = Math.max(5, Math.round(e.base*mult / (e.type==='time'?5:1)) * (e.type==='time'?5:1));
+    return {...e, value:val, done:false};
+  });
+  return picked;
+}
+
+function screenOnboarding(){
+  const state = {age:'', niveau:'intermediaire', temps:'30', gkMode:'solo'};
+  const wrap = el(`<div>
+    <div class="topbar"><div class="brand display">LA C<span>A</span>GE</div></div>
+    <div class="card">
+      <h1 class="display">Avant d'entrer sur le terrain</h1>
+      <p class="sub">Quelques infos pour construire ton programme de gardien.</p>
+
+      <label for="age">Ton âge</label>
+      <input type="number" id="age" min="6" max="18" placeholder="Ex : 12">
+
+      <label>Ton niveau</label>
+      <div class="choices" id="niveau-choices">
+        <div class="choice" data-v="debutant">Débutant</div>
+        <div class="choice active" data-v="intermediaire">Intermédiaire</div>
+        <div class="choice" data-v="avance">Avancé</div>
+      </div>
+
+      <label>Temps par séance</label>
+      <div class="choices" id="temps-choices">
+        <div class="choice" data-v="15">15 min</div>
+        <div class="choice active" data-v="30">30 min</div>
+        <div class="choice" data-v="45">45 min</div>
+      </div>
+
+      <label>Tu t'entraînes...</label>
+      <div class="choices" id="mode-choices">
+        <div class="choice active" data-v="solo">Solo</div>
+        <div class="choice" data-v="duo">En duo</div>
+      </div>
+
+      <button class="primary" id="start-btn">Créer mon programme</button>
+    </div>
+  </div>`);
+
+  function wireChoices(id, key){
+    wrap.querySelector('#'+id).addEventListener('click', (ev)=>{
+      const c = ev.target.closest('.choice'); if(!c) return;
+      wrap.querySelectorAll('#'+id+' .choice').forEach(x=>x.classList.remove('active'));
+      c.classList.add('active');
+      state[key]=c.dataset.v;
+    });
+  }
+  wireChoices('niveau-choices','niveau');
+  wireChoices('temps-choices','temps');
+  wireChoices('mode-choices','gkMode');
+
+  wrap.querySelector('#start-btn').addEventListener('click', async ()=>{
+    const age = wrap.querySelector('#age').value;
+    state.age = age? parseInt(age):null;
+    profile = {...state};
+    await saveProfile();
+    render(screenDashboard());
+  });
+
+  return wrap;
+}
+
+function screenDashboard(){
+  const unlocked = stats.badges;
+  const wrap = el(`<div>
+    <div class="topbar">
+      <div class="brand display">LA C<span>A</span>GE</div>
+      <div class="streak"><div class="num mono">${stats.streak}</div><div class="lbl">Jours de suite</div></div>
+    </div>
+    <div class="card">
+      <div class="mode-pill">Mode ${profile.gkMode==='duo'?'DUO':'SOLO'}</div>
+      <h2 class="display">Salut${profile.age? ' gardien':''} 🧤</h2>
+      <p class="sub">${stats.totalSessions} séance${stats.totalSessions>1?'s':''} bouclée${stats.totalSessions>1?'s':''}. Prêt à défendre les cages ?</p>
+      <div class="cat-grid">
+        <div class="cat reflexes" id="go-reflexes"><div class="tag mono">${CATS.reflexes.tag}</div><div class="name">Réflexes</div></div>
+        <div class="cat plongeon" id="go-plongeon"><div class="tag mono">${CATS.plongeon.tag}</div><div class="name">Plongeon</div></div>
+        <div class="cat pied" id="go-pied"><div class="tag mono">${CATS.pied.tag}</div><div class="name">Jeu au pied</div></div>
+        <div class="cat sorties" id="go-sorties"><div class="tag mono">${CATS.sorties.tag}</div><div class="name">Sorties</div></div>
+        <div class="cat mental" id="go-mental"><div class="tag mono">${CATS.mental.tag}</div><div class="name">Mental</div></div>
+        <div class="cat mix" id="go-mix"><div class="tag mono">N°06 · SÉANCE DU JOUR</div><div class="name">Programme complet</div></div>
+        <div class="cat journal" id="go-journal"><div class="tag mono">📘 SUIVI</div><div class="name">Mon journal</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2 class="display" style="font-size:16px;">Badges</h2>
+      <div class="badge-row">
+        ${BADGES.map(b=>`<div class="badge ${unlocked.includes(b.id)?'unlocked':''}">${b.label}</div>`).join('')}
+      </div>
+    </div>
+    <button class="ghost" id="edit-profile">Modifier mon profil</button>
+  </div>`);
+
+  function startWith(objectif, label){
+    currentCatLabel = label;
+    currentSession = buildSession(objectif);
+    render(screenSession());
+  }
+  wrap.querySelector('#go-reflexes').addEventListener('click', ()=>startWith('reflexes','Réflexes'));
+  wrap.querySelector('#go-plongeon').addEventListener('click', ()=>startWith('plongeon','Plongeon'));
+  wrap.querySelector('#go-pied').addEventListener('click', ()=>startWith('pied','Jeu au pied'));
+  wrap.querySelector('#go-sorties').addEventListener('click', ()=>startWith('sorties','Sorties'));
+  wrap.querySelector('#go-mental').addEventListener('click', ()=>startWith('mental','Mental'));
+  wrap.querySelector('#go-mix').addEventListener('click', ()=>startWith('mix','Programme complet'));
+  wrap.querySelector('#go-journal').addEventListener('click', ()=>render(screenJournal()));
+  wrap.querySelector('#edit-profile').addEventListener('click', ()=>render(screenOnboarding()));
+
+  return wrap;
+}
+
+function screenSession(){
+  const wrap = el(`<div>
+    <div class="topbar">
+      <button class="top-link" id="back-btn">← Quitter</button>
+    </div>
+    <div class="card">
+      <h2 class="display">${currentCatLabel}</h2>
+      <p class="sub" style="margin-bottom:14px;">Appuie sur "Voir l'exemple" si tu as besoin d'aide sur la technique.</p>
+      <div class="progress-bar"><div class="fill" id="prog-fill" style="width:0%"></div></div>
+      <div id="ex-list"></div>
+    </div>
+    <button class="primary hidden" id="finish-btn">Terminer la séance</button>
+  </div>`);
+
+  function refreshList(){
+    const list = wrap.querySelector('#ex-list');
+    list.innerHTML = currentSession.map((e,i)=>{
+      const unit = e.type==='reps' ? 'répétitions' : 'secondes';
+      return `
+      <div class="ex-item ${e.done?'done':''}" data-i="${i}">
+        <div class="ex-row">
+          <div>
+            <div class="ex-name">${e.name}</div>
+            <div class="ex-meta">${e.value} ${unit} · ${e.desc}</div>
+            ${e.mode==='duo'?'<div class="ex-duo-tag">Exercice en duo</div>':''}
+          </div>
+          <div class="ex-check" data-i="${i}">✓</div>
+        </div>
+        <button class="ex-info-btn" data-info="${i}"><span>i</span>Voir l'exemple</button>
+        <div class="ex-steps" data-steps="${i}">
+          <ol>${e.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+        </div>
+      </div>`;
+    }).join('');
+    list.querySelectorAll('.ex-check').forEach(c=>{
+      c.addEventListener('click', ()=>{
+        const i = parseInt(c.dataset.i);
+        if(currentSession[i].type==='time' && !currentSession[i].done){
+          openTimer(i);
+        } else {
+          currentSession[i].done = !currentSession[i].done;
+          refreshList();
+        }
+      });
+    });
+    list.querySelectorAll('.ex-info-btn').forEach(b=>{
+      b.addEventListener('click', ()=>{
+        const i = b.dataset.info;
+        const panel = list.querySelector(`.ex-steps[data-steps="${i}"]`);
+        panel.classList.toggle('open');
+      });
+    });
+    const doneCount = currentSession.filter(e=>e.done).length;
+    wrap.querySelector('#prog-fill').style.width = Math.round(doneCount/currentSession.length*100)+'%';
+    wrap.querySelector('#finish-btn').classList.toggle('hidden', doneCount===0);
+  }
+
+  function openTimer(i){
+    const ex = currentSession[i];
+    let remaining = ex.value;
+    const overlay = el(`<div class="card scoreboard-wrap">
+      <div class="scoreboard">
+        <div class="digits mono" id="timer-digits">${remaining}</div>
+        <div class="of">${ex.name}</div>
+      </div>
+      <button class="primary" id="timer-toggle">Démarrer</button>
+    </div>`);
+    wrap.insertBefore(overlay, wrap.querySelector('#ex-list').parentElement.nextSibling);
+    let running=false;
+    const digits = overlay.querySelector('#timer-digits');
+    const btn = overlay.querySelector('#timer-toggle');
+    btn.addEventListener('click', ()=>{
+      if(running){ clearInterval(timerHandle); running=false; btn.textContent='Reprendre'; return; }
+      running=true; btn.textContent='Pause';
+      timerHandle = setInterval(()=>{
+        remaining--;
+        digits.textContent = remaining;
+        if(remaining<=0){
+          clearInterval(timerHandle);
+          playChime(false);
+          overlay.remove();
+          currentSession[i].done=true;
+          refreshList();
+        }
+      },1000);
+    });
+  }
+
+  wrap.querySelector('#back-btn').addEventListener('click', ()=>{ clearInterval(timerHandle); render(screenDashboard()); });
+  wrap.querySelector('#finish-btn').addEventListener('click', ()=>{
+    clearInterval(timerHandle);
+    render(screenNote());
+  });
+
+  refreshList();
+  return wrap;
+}
+
+function screenNote(){
+  const wrap = el(`<div class="card">
+    <h2 class="display">Un mot sur cette séance ?</h2>
+    <p class="sub">Note ce que tu as ressenti, ce qui était facile ou difficile (facultatif).</p>
+    <textarea id="note" rows="4" placeholder="Ex : les plongeons étaient plus faciles à droite qu'à gauche..."></textarea>
+    <button class="primary" id="save-btn">Enregistrer la séance</button>
+  </div>`);
+  wrap.querySelector('#save-btn').addEventListener('click', async ()=>{
+    const note = wrap.querySelector('#note').value.trim();
+    await finishSession(note);
+  });
+  return wrap;
+}
+
+async function finishSession(note){
+  playChime(true);
+  const today = todayStr();
+  if(stats.lastDate !== today){
+    const y = new Date(); y.setDate(y.getDate()-1);
+    const yesterday = y.toISOString().slice(0,10);
+    stats.streak = (stats.lastDate===yesterday) ? stats.streak+1 : 1;
+    stats.lastDate = today;
+    stats.totalSessions++;
+  }
+  BADGES.forEach(b=>{ if(b.need(stats) && !stats.badges.includes(b.id)) stats.badges.push(b.id); });
+  stats.history.unshift({
+    date: today,
+    categorie: currentCatLabel,
+    mode: profile.gkMode,
+    exercices: currentSession.map(e=>e.name),
+    note: note
+  });
+  if(stats.history.length>50) stats.history = stats.history.slice(0,50);
+  await saveStats();
+  render(screenRecap());
+}
+
+function screenRecap(){
+  const newBadges = BADGES.filter(b=>stats.badges.includes(b.id));
+  const wrap = el(`<div class="card center">
+    <div class="big-emoji">🧤</div>
+    <h1 class="display">Séance terminée</h1>
+    <p class="sub">Bien joué ! Ton streak est maintenant de <strong style="color:var(--gold)">${stats.streak}</strong> jour${stats.streak>1?'s':''}.</p>
+    <div class="badge-row" style="justify-content:center;">
+      ${newBadges.map(b=>`<div class="badge unlocked">${b.label}</div>`).join('')}
+    </div>
+    <button class="primary" id="dash-btn">Retour au vestiaire</button>
+  </div>`);
+  wrap.querySelector('#dash-btn').addEventListener('click', ()=>render(screenDashboard()));
+  return wrap;
+}
+
+function screenJournal(){
+  const wrap = el(`<div>
+    <div class="topbar">
+      <button class="top-link" id="back-btn">← Retour</button>
+    </div>
+    <div class="card">
+      <h2 class="display">Mon journal</h2>
+      <p class="sub">${stats.totalSessions} séance${stats.totalSessions>1?'s':''} au total.</p>
+      <div id="journal-list"></div>
+    </div>
+  </div>`);
+  const list = wrap.querySelector('#journal-list');
+  if(stats.history.length===0){
+    list.innerHTML = `<div class="journal-empty">Pas encore de séance enregistrée. À toi de jouer !</div>`;
+  } else {
+    list.innerHTML = stats.history.map(h=>`
+      <div class="journal-entry">
+        <span class="je-date mono">${h.date}</span><span class="je-mode">${h.mode==='duo'?'Duo':'Solo'}</span>
+        <div class="ex-name" style="margin-top:6px;">${h.categorie}</div>
+        <div class="je-list">${h.exercices.join(', ')}</div>
+        ${h.note? `<div class="je-note">"${h.note}"</div>` : ''}
+      </div>
+    `).join('');
+  }
+  wrap.querySelector('#back-btn').addEventListener('click', ()=>render(screenDashboard()));
+  return wrap;
+}
+
+(async function init(){
+  render(el('<div class="center" style="padding-top:80px; color:var(--chalk-dim);">Chargement...</div>'));
+  await loadState();
+  render(profile ? screenDashboard() : screenOnboarding());
+})();
+</script>
+</body>
+</html>
